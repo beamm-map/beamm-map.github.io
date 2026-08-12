@@ -3,7 +3,7 @@
   <head>
     <!-- Google tag (gtag.js) -->
     <meta charset="utf-8" />
-    <title>Bayesian Expandable Ambient Magnetic Mapping</title>
+    <title>BEAMM</title>
 
     <meta content="" name="description" />
     <meta
@@ -143,8 +143,6 @@
         color: blue;
       "
     >
-      <!-- We group authors based on how we want them to wrap. Sam and Yi are
-        grouped together, etc. -->
       <div>
         Anonymous Authors</div>
 
@@ -242,7 +240,7 @@
 
     <!-- Big figure -->
      <div style="text-align:center;">
-    <img src="./assets/BEAMM_RepresentativeFig.png" id="beamm_rep" style="width: 40em; max-width:80%;" />
+    <img src="./assets/BEAMM_RepresentativeFig.png" id="beamm_rep" style="width: 40em; height: auto; max-width:80%;" />
      </div>
     <section>
       <h2>Overview</h2>
@@ -252,16 +250,14 @@
 
       <p>The following are the list of contributions of this paper in brief:</p>
       <ol>
-        <li><b>Domain expansion</b>: Continuous domain expansion through full posterior exploration on accumulated data with an informed-hybrid prior, enabling unbounded spatial growth without basis function reinitialization.</li>
-        <li><b>Hard Physics-Constraint</b>: Maxwell's equations are enforced as a hard structural constraint, assuring physical consistency and validation.</li>
-    <li><b>Deployable Framework</b>: Online robotic deployment demonstrated on a live ground robot equipped with a quantum magnetometer, with the dataset and code released publicly for reproducibility and future benchmarking.</li>
-    <li><b>Efficient Posterior Exploration</b>: An informed prior reduces the NUTS sample budget required for convergence.</li>
-    <li><b>Cold Start</b>: Reliable field estimation from minimal initial data, addressing the cold-start problem.</li>
+        <li><b>Expandable Bayesian magnetic mapping</b>:  We propose a Bayesian magnetic mapping framework that supports continual domain growth without basis-function reinitialization, addressing a core limitation of fixed-domain GP methods.</li>
+        <li><b>Hard physics-structured representation</b>: We introduce a scalar-potential BNN formulation that enforces curl-free structure by construction rather than through soft constraints.</li>
+    <li><b>Online robotic deployment</b>: Online robotic deployment demonstrated on a live ground robot equipped with a quantum magnetometer, with the dataset and code released publicly for reproducibility and future benchmarking.We develop a practical Bayesian inference and continual learning strategy and validate it on a live ground robot equipped with a hybrid quantum magnetometer, with code and datasets released publicly.</li>
       </ol>
 
       An overview video is given below:
-           <div style="text-align: center;">
-     <video width="640" height="480" controls>
+           <div class="video-container"; style="text-align: center;">
+     <video controls>
   <source src="assets/BEAMMVideo.mp4" type="video/mp4">
 Your browser does not support the video tag.
 </video>
@@ -341,8 +337,8 @@ Your browser does not support the video tag.
       <p>
         The framework was compared head to head on two other SoTA architectures. (i) A Hilbert space gaussian process (G-Hilbert) and (ii) a deterministic training conditional Gaussian process (G-DTC). The three different datasets used here that can be found at <a href="https://github.com/CEA-LIST/large-scale-magnetic-mapping">https://github.com/CEA-LIST/large-scale-magnetic-mapping</a>
       </p>
-      <div style="text-align: center;">
-  <table style="margin: 0 auto; border-collapse: collapse;">
+      <div class = "table-container"; style="text-align: center;">
+  <table class ="scaling-table"; style="margin: 0 auto; border-collapse: collapse;">
     <tr>
       <th style="border: 1px solid; padding:0.5em">Dataset</th>
       <th style="border: 1px solid; padding:0.5em">Method</th>
@@ -414,7 +410,32 @@ Your browser does not support the video tag.
       <p>
         Finally we also ran the framework on hardware to see if the system can be implemented and deployable.
       </p>
-      <div style="text-align: center">
+      <div class="responsive-figure-grid">
+  <!-- Top Left: Map -->
+  <figure class="grid-item-large">
+    <img src="./assets/BEAMMHardwareFig_a.png" alt="Field magnitude map" />
+    <figcaption>Final map with field magnitude in $\mu\mathrm{T}$.</figcaption>
+  </figure>
+
+  <!-- Top Right: Graph -->
+  <figure class="grid-item-large">
+    <img src="./assets/area_vs_time.png" alt="Coverage vs time" />
+    <figcaption>Bounding box coverage vs. time.</figcaption>
+  </figure>
+
+  <!-- Bottom Row: 4 Sequential Snapshots -->
+  <figure class="grid-item-fullwidth">
+    <div class="snapshot-row">
+      <img src="./assets/BEAMMHardwareFig_b.png" alt="Snapshot c" />
+      <img src="./assets/BEAMMHardwareFig_c.png" alt="Snapshot d" />
+      <img src="./assets/BEAMMHardwareFig_d.png" alt="Snapshot e" />
+      <img src="./assets/BEAMMHardwareFig_e.png" alt="Snapshot f" />
+    </div>
+    <figcaption>(c) --- (f) Sequential snapshots at $T=0,~110,~245,~\text{and}~ 620~\mathrm{s}$.</figcaption>
+  </figure>
+</div>
+
+      <!-- <div style="text-align: center">
         <figure>
           <img
             src="./assets/BEAMMHardwareFig_a.png"
@@ -450,11 +471,11 @@ Your browser does not support the video tag.
 
           </figure>
           <figcaption>(c) --- (f) Sequential snapshots at $T=0,~110,~245,~\text{and}~ 620~\mathrm{s}$.</figcaption>
-      </div>
+      </div> -->
 
      <p>A demonstration of the framework on physical hardware is shown below. The video is sped up 10x as the robot is moving at $0.2 ~\mathrm{m/s}$ as the mapping is on average slow moving.</p>
-     <div style="text-align: center;">
-     <video width="640" height="480" controls>
+     <div class= "video-container" ;style="text-align: center;">
+     <video controls>
   <source src="assets/BEAMMVideoWebsite.mp4" type="video/mp4">
 Your browser does not support the video tag.
 </video>
