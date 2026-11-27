@@ -239,9 +239,15 @@
     </p>
 
     <!-- Big figure -->
-     <div style="text-align:center;">
-    <img src="./assets/BEAMM_RepresentativeFig.png" id="beamm_rep" style="width: 40em; height: auto; max-width:80%;" />
-     </div>
+    <div style="text-align: center">
+      <img
+        src="./assets/BEAMM_RepresentativeFig.png"
+        id="beamm_rep"
+        alt="BEAMM overview: MCMC sampling, replay buffer and MAP with fan-in prior enable continual domain expansion"
+        style="width: 40em; height: auto; max-width: 80%"
+      />
+    </div>
+
     <section>
       <h2>Overview</h2>
       <p>
@@ -252,237 +258,296 @@
       <ol>
         <li><b>Expandable Bayesian magnetic mapping</b>:  We propose a Bayesian magnetic mapping framework that supports continual domain growth without basis-function reinitialization, addressing a core limitation of fixed-domain GP methods.</li>
         <li><b>Hard physics-structured representation</b>: We introduce a scalar-potential BNN formulation that enforces curl-free structure by construction rather than through soft constraints.</li>
-    <li><b>Online robotic deployment</b>: Online robotic deployment demonstrated on a live ground robot equipped with a quantum magnetometer, with the dataset and code released publicly for reproducibility and future benchmarking.We develop a practical Bayesian inference and continual learning strategy and validate it on a live ground robot equipped with a hybrid quantum magnetometer, with code and datasets released publicly.</li>
+        <li><b>Online robotic deployment</b>: We develop a practical Bayesian inference and continual learning strategy and validate it on a live ground robot equipped with a hybrid quantum magnetometer, with code and datasets released publicly.</li>
       </ol>
 
-      An overview video is given below:
-           <div class="video-container"; style="text-align: center;">
-     <video controls>
-  <source src="assets/BEAMMVideo.mp4" type="video/mp4">
-Your browser does not support the video tag.
-</video>
-</div>
-      
+      <p>An overview video is given below:</p>
+      <div class="video-container">
+        <video controls preload="metadata">
+          <source src="assets/BEAMMVideo.webm" type="video/webm" />
+          <source src="assets/BEAMMVideo.mp4" type="video/mp4" />
+          Your browser does not support the video tag.
+        </video>
+      </div>
+    </section>
+
+    <section>
+      <h2>Method</h2>
+      <p>
+        Two ideas let the map grow while the network keeps learning. A <b>stratified replay buffer</b> keeps a bounded set of past samples per spatial cell and mixes them with new data in every mini-batch, and a <b>MAP initialization with a fan-in prior</b> lets the sampler start in a good region so that few MCMC steps are needed.
+      </p>
+
+      <div class="anim-row">
+        <figure class="anim">
+          <svg viewBox="0 0 320 200" role="img" aria-label="Animation of the map domain expanding as the robot drives a lawnmower path">
+            <defs>
+              <linearGradient id="heat" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#3b0f70" />
+                <stop offset="0.4" stop-color="#2a788e" />
+                <stop offset="0.7" stop-color="#22a884" />
+                <stop offset="1" stop-color="#bddf26" />
+              </linearGradient>
+              <radialGradient id="blobY"><stop offset="0" stop-color="#fde725" stop-opacity="0.9" /><stop offset="1" stop-color="#fde725" stop-opacity="0" /></radialGradient>
+              <radialGradient id="blobP"><stop offset="0" stop-color="#440154" stop-opacity="0.8" /><stop offset="1" stop-color="#440154" stop-opacity="0" /></radialGradient>
+              <mask id="swath" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="200">
+                <path d="M48 45 H272 A17.5 17.5 0 0 1 272 80 H48 A17.5 17.5 0 0 0 48 115 H272 A17.5 17.5 0 0 1 272 150 H48" pathLength="100" fill="none" stroke="#fff" stroke-width="37" stroke-dasharray="100" stroke-dashoffset="100">
+                  <animate attributeName="stroke-dashoffset" values="100;0;0" keyTimes="0;0.88;1" dur="10s" repeatCount="indefinite" />
+                </path>
+              </mask>
+            </defs>
+            <rect x="0.5" y="0.5" width="319" height="199" rx="8" class="a-bg" />
+            <rect x="24" y="22" width="272" height="146" rx="4" class="a-floor" />
+            <g mask="url(#swath)">
+              <rect x="24" y="22" width="272" height="146" fill="url(#heat)" opacity="0.75" />
+              <circle cx="205" cy="52" r="48" fill="url(#blobY)" />
+              <circle cx="105" cy="110" r="46" fill="url(#blobP)" />
+            </g>
+            <path d="M48 45 H272 A17.5 17.5 0 0 1 272 80 H48 A17.5 17.5 0 0 0 48 115 H272 A17.5 17.5 0 0 1 272 150 H48" class="a-rest" pathLength="100" />
+            <path d="M48 45 H272 A17.5 17.5 0 0 1 272 80 H48 A17.5 17.5 0 0 0 48 115 H272 A17.5 17.5 0 0 1 272 150 H48" class="a-path" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100">
+              <animate attributeName="stroke-dashoffset" values="100;0;0" keyTimes="0;0.88;1" dur="10s" repeatCount="indefinite" />
+            </path>
+            <g>
+              <circle r="9" class="a-halo" />
+              <circle r="6" class="a-robot" />
+              <circle cx="3.5" r="1.8" fill="#fff" />
+              <animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" rotate="auto" keyPoints="0;1;1" keyTimes="0;0.88;1" path="M48 45 H272 A17.5 17.5 0 0 1 272 80 H48 A17.5 17.5 0 0 0 48 115 H272 A17.5 17.5 0 0 1 272 150 H48" />
+            </g>
+            <text x="160" y="190" text-anchor="middle" class="a-cap">continual domain expansion</text>
+          </svg>
+        </figure>
+
+        <figure class="anim">
+          <svg viewBox="0 0 320 200" role="img" aria-label="Animation of a stratified replay buffer and mini-batch">
+            <rect x="0" y="0" width="320" height="200" rx="8" class="a-bg" />
+            <text x="12" y="20" class="a-lab">stratum</text>
+            <text x="248" y="20" class="a-lab">mini-batch</text>
+            <g id="rows">
+              <g transform="translate(40 30)">
+                <rect class="cell old" x="0" y="0" width="30" height="30" rx="5" />
+                <rect class="cell old" x="36" y="0" width="30" height="30" rx="5" />
+                <rect class="cell old" x="72" y="0" width="30" height="30" rx="5" />
+                <rect class="cell new n1" x="108" y="0" width="30" height="30" rx="5" />
+                <rect class="cell strat s1" x="144" y="0" width="30" height="30" rx="5" />
+                <rect class="cell mb m1" x="220" y="0" width="30" height="30" rx="5" />
+              </g>
+              <g transform="translate(40 68)">
+                <rect class="cell old" x="72" y="0" width="30" height="30" rx="5" />
+                <rect class="cell old" x="108" y="0" width="30" height="30" rx="5" />
+                <rect class="cell new n2" x="36" y="0" width="30" height="30" rx="5" />
+                <rect class="cell strat s2" x="144" y="0" width="30" height="30" rx="5" />
+                <rect class="cell mb m2" x="220" y="0" width="30" height="30" rx="5" />
+              </g>
+              <g transform="translate(40 106)">
+                <rect class="cell old" x="108" y="0" width="30" height="30" rx="5" />
+                <rect class="cell new n3" x="72" y="0" width="30" height="30" rx="5" />
+                <rect class="cell strat s3" x="144" y="0" width="30" height="30" rx="5" />
+                <rect class="cell mb m3" x="220" y="0" width="30" height="30" rx="5" />
+              </g>
+              <g transform="translate(40 144)">
+                <rect class="cell old" x="36" y="0" width="30" height="30" rx="5" />
+                <rect class="cell old" x="72" y="0" width="30" height="30" rx="5" />
+                <rect class="cell old" x="108" y="0" width="30" height="30" rx="5" />
+                <rect class="cell strat s4" x="144" y="0" width="30" height="30" rx="5" />
+                <rect class="cell mb m4" x="220" y="0" width="30" height="30" rx="5" />
+              </g>
+            </g>
+            <text x="160" y="194" text-anchor="middle" class="a-cap">new data in, bounded buffer, mixed mini-batch</text>
+          </svg>
+        </figure>
+      </div>
+      <p class="small-note" style="text-align: center">
+        Left: the executed path grows the mapped domain with no basis re-initialization. Right: new samples (green) enter their stratum; each update draws one mini-batch (pink) across strata.
+      </p>
     </section>
 
     <section>
       <h2>Results</h2>
       <p>
-        We explore the impact of a Bayesian neural network on the magnetic mapping problem when compared against traditional Gaussian process based methods. Several ablation studies were conducted initially to understand the modeling effects of the chosen parameters. An overview of parameters are given below:
+        We explore the impact of a Bayesian neural network on the magnetic mapping problem when compared against traditional Gaussian process based methods. The settings of BEAMM used throughout are listed below.
       </p>
-<div style="text-align: center;">
-  <table style="margin: 0 auto; border-collapse: collapse;">
-    <tr>
-      <th style="border: 1px solid; padding:0.5em">Parameter</th>
-      <th style="border: 1px solid; padding:0.5em">Value</th>
-    </tr>
-    <tr>
-      <td style="border: 1px solid; border-top: 0px solid"><em>Hidden Neurons</em></td>
-      <td style="border: 1px solid; border-top: 0px solid">128</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid; border-top: 0px solid"><em>Number of NUTS Samples</em></td>
-      <td style="border: 1px solid; border-top: 0px solid">50</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid; border-top: 0px solid"><em>Initial NUTS Step Size ($\tau$)</em></td>
-      <td style="border: 1px solid; border-top: 0px solid">$3 \times 10^{-6}$</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid; border-top: 0px solid"><em>NUTS exploration steps per sample</em></td>
-      <td style="border: 1px solid; border-top: 0px solid">30</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid; border-top: 0px solid"><em>Number of Hidden Layers</em></td>
-      <td style="border: 1px solid; border-top: 0px solid">2</td>
-    <tr>
-      <td style="border: 1px solid; border-top: 0px solid"><em>Activation Function</em></td>
-      <td style="border: 1px solid; border-top: 0px solid"><b><em>Softplus</em></b></td>
-    </tr>
-    </tr>
-  </table>
-</div>
-      <h3>Ablations</h3>
-      <p>First the hybrid prior for cold starting and reduced sample requirement are ablated and tested: </p>
 
-        <div style = "text-align: center;">
-          <img
-            src="./assets/MSLL_vs_DataPoints.png"
-            style="width: 40em; max-width: 100%"
-          />
-          </div>
-          <br>
-          <br>
-          <p>The NUTS samples are then ablated to show the faster convergence with reduced samples</p>
-        <div style="text-align: center">
-          <img
-            src="./assets/AblationStudy_a.png"
-            style="width: 20em; max-width: 100%"
-          />
-          <img
-            src="./assets/AblationStudy_b.png"
-            style="width: 20em; max-width: 100%"
-          />
-          <br>
-          <img
-            src="./assets/AblationStudy_c.png"
-            style="width: 20em; max-width: 100%"
-          />
-          <img
-            src="./assets/AblationStudy_d.png"
-            style="width: 20em; max-width: 100%"
-          />
+      <div class="table-wrap">
+        <table class="rt narrow">
+          <caption>BEAMM network parameters</caption>
+          <tr><th>Parameter</th><th>Value</th></tr>
+          <tr><td>Network</td><td>$3\rightarrow 128 \rightarrow 128 \rightarrow 1$</td></tr>
+          <tr><td>Activation function</td><td><em>Softplus</em></td></tr>
+          <tr><td>Network $\times$ draws</td><td>$4\times10=40$</td></tr>
+          <tr><td>Leapfrog steps, burn-in, target accept</td><td>$15,\ 10,\ 0.8$</td></tr>
+          <tr><td>Initial NUTS step size ($\tau$)</td><td>$3\times10^{-6}$</td></tr>
+          <tr><td>Initial fit</td><td>Adam, LR $10^{-3}$, $2000$ steps</td></tr>
+          <tr><td>Prior variance $c$, floor</td><td>$2.5,\ 0.2\sigma^2$</td></tr>
+          <tr><td>Replay buffer $M$, cell $h$</td><td>$800,\ 0.5~\mathrm{m}$</td></tr>
+          <tr><td>Length scale $L$, field scale $q$</td><td>Simulation: $0.5~\mathrm{m},\ 5~\mu\mathrm{T}$<br />Hardware: $0.5~\mathrm{m},\ 27~\mu\mathrm{T}$</td></tr>
+          <tr><td>Noise variance $\sigma^2$</td><td>Simulation: $0.04~\mu\mathrm{T}$ dipole, $0.01$ (ablation table)<br />Hardware: $0.005~\mu\mathrm{T}^2$</td></tr>
+          <tr><td>Batch</td><td>Hardware: $200$ samples at $5~\mathrm{Hz}$</td></tr>
+        </table>
       </div>
-      <h3>Dataset Head-to-Head Comparison</h3>
+
+      <h3>Simulated datasets</h3>
       <p>
-        The framework was compared head to head on two other SoTA architectures. (i) A Hilbert space gaussian process (G-Hilbert) and (ii) a deterministic training conditional Gaussian process (G-DTC). The three different datasets used here that can be found at <a href="https://github.com/CEA-LIST/large-scale-magnetic-mapping">https://github.com/CEA-LIST/large-scale-magnetic-mapping</a>
+        The framework was compared head to head on two other SoTA architectures. (i) A Hilbert space Gaussian process (G-Hilbert) and (ii) a deterministic training conditional Gaussian process (G-DTC). The three datasets used here can be found at <a href="https://github.com/CEA-LIST/large-scale-magnetic-mapping">https://github.com/CEA-LIST/large-scale-magnetic-mapping</a>.
       </p>
-      <div class = "table-container"; style="text-align: center;">
-  <table class ="scaling-table"; style="margin: 0 auto; border-collapse: collapse;">
-    <tr>
-      <th style="border: 1px solid; padding:0.5em">Dataset</th>
-      <th style="border: 1px solid; padding:0.5em">Method</th>
-      <th style="border: 1px solid; padding:1.5em">MSE ($\mu\mathrm{T}^2$)</th>
-      <th style="border: 1px solid; padding:0.5em">MSLL</th>
-      <th style="border: 1px solid; padding:0.5em">Prediction Time ($\mathrm{ms}$)</th>
-    </tr>
-    <tr>
-      <td rowspan = "3"; style="border: 1px solid; border-top: 0px solid"><em>Simu1D</em></td>
-      <td style="border: 1px solid; border-top: 0px solid"><em>G-DTC</em></td>
-      <td style="border: 1px solid; border-top: 0px solid">$7.7\times 10^{-5}$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$-11.8$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$2.2$</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid; border-top: 0px solid"><em>G-Hilbert</em></td>
-      <td style="border: 1px solid; border-top: 0px solid">$7.8\times 10^{-5}$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$-12.3$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$28$</td>
-    </tr>
-    <tr style="background-color: rgba(33, 150, 243, 0.5)">
-      <td style="border: 1px solid; border-top: 0px solid"><em>BEAMM</em></td>
-      <td style="border: 1px solid; border-top: 0px solid">$1.84\times 10^{-4}$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$-11.5$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$8.2$</td>
-    </tr>
-    <tr>
-      <td rowspan = "3"; style="border: 1px solid; border-top: 0px solid"><em>Simu2D</em></td>
-      <td style="border: 1px solid; border-top: 0px solid"><em>G-DTC</em></td>
-      <td style="border: 1px solid; border-top: 0px solid">$1.9 \times 10^{-4}$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$-11.6$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$8.7$</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid; border-top: 0px solid"><em>G-Hilbert</em></td>
-      <td style="border: 1px solid; border-top: 0px solid">$1.9 \times 10^{-4}$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$-11.7$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$28$</td>
-    </tr>
-    <tr style="background-color: rgba(33, 150, 243, 0.5)">
-      <td style="border: 1px solid; border-top: 0px solid"><em>BEAMM</em></td>
-      <td style="border: 1px solid; border-top: 0px solid">$3.8 \times 10^{-4}$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$-10.2$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$7.3$</td>
-    </tr>
-    <tr>
-      <td rowspan = "3"; style="border: 1px solid; border-top: 0px solid"><em>Simu3D</em></td>
-      <td style="border: 1px solid; border-top: 0px solid"><em>G-DTC</em></td>
-      <td style="border: 1px solid; border-top: 0px solid">$4.9\times 10^{-4}$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$-11.1$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$43$</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid; border-top: 0px solid"><em>G-Hilbert</em></td>
-      <td style="border: 1px solid; border-top: 0px solid">$5.1\times 10^{-4}$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$-10.9$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$28$</td>
-    </tr>
-    <tr style="background-color: rgba(33, 150, 243, 0.5)">
-      <td style="border: 1px solid; border-top: 0px solid"><em>BEAMM</em></td>
-      <td style="border: 1px solid; border-top: 0px solid">$9.5\times 10^{-4}$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$-9.7$</td>
-      <td style="border: 1px solid; border-top: 0px solid">$11.2$</td>
-    </tr>
-  </table>
-</div>
+      <div class="table-wrap">
+        <table class="rt">
+          <caption>Comparative results for BEAMM with 10 seeded runs against G-DTC and G-Hilbert (published numbers) on simulated datasets.</caption>
+          <tr><th>Dataset</th><th>Method</th><th>MSE ($\mu\mathrm{T}^2$)</th><th>MSLL</th></tr>
+          <tr><td rowspan="3"><em>Simu1D</em></td><td>G-DTC</td><td>$7.7\times10^{-5}$</td><td>$-11.8$</td></tr>
+          <tr><td>G-Hilbert</td><td>$7.8\times10^{-5}$</td><td>$-12.3$</td></tr>
+          <tr class="beamm"><td>BEAMM</td><td>$1.42\times10^{-4}\pm 1.7\times10^{-5}$</td><td>$-11.25\pm0.49$</td></tr>
+          <tr><td rowspan="3"><em>Simu2D</em></td><td>G-DTC</td><td>$1.9\times10^{-4}$</td><td>$-11.6$</td></tr>
+          <tr><td>G-Hilbert</td><td>$1.9\times10^{-4}$</td><td>$-11.7$</td></tr>
+          <tr class="beamm"><td>BEAMM</td><td>$2.89\times10^{-4}\pm3.0\times10^{-5}$</td><td>$-9.95\pm0.69$</td></tr>
+          <tr><td rowspan="3"><em>Simu3D</em></td><td>G-DTC</td><td>$4.9\times10^{-4}$</td><td>$-11.1$</td></tr>
+          <tr><td>G-Hilbert</td><td>$5.1\times10^{-4}$</td><td>$-10.9$</td></tr>
+          <tr class="beamm"><td>BEAMM</td><td>$8.31\times10^{-4}\pm1.4\times10^{-4}$</td><td>$-7.76\pm1.10$</td></tr>
+        </table>
+      </div>
 
-<h3>Hardware Tests</h3>
-      <p>
-        Finally we also ran the framework on hardware to see if the system can be implemented and deployable.
+      <h3>Ablations</h3>
+      <p class="kf"><b>Key finding 1.</b> The MAP and scalar potential additions to the BNN improve predictive performance relative to a random start and separate fields. <span class="ref">(Table III)</span></p>
+
+      <div class="table-wrap">
+        <table class="rt">
+          <caption><b>Table III.</b> Component-wise ablation on Simu3D-grid (10 noise seeds, mean $\pm$ sd). MSE in $10^{-3}\,\mu\mathrm{T}^2$, coverage in % (68/95 nominal), curl is the median relative curl residual.</caption>
+          <tr><th>Variant</th><th>MSE</th><th>MSLL</th><th>Cov.</th><th>Curl</th></tr>
+          <tr class="sub"><td colspan="5"><em>Random init</em></td></tr>
+          <tr><td>Sep. BNN</td><td>$470\pm12$</td><td>$25.87\pm3.41$</td><td>23/42</td><td>$1.5\times10^{-1}$</td></tr>
+          <tr><td>BNN $+\varphi$</td><td>$598\pm33$</td><td>$61.07\pm19.18$</td><td>14/28</td><td>$3.0\times10^{-8}$</td></tr>
+          <tr><td>MC Dropout $+\varphi$</td><td>$171\pm12$</td><td>$-1.55\pm0.22$</td><td>57/85</td><td>$4.0\times10^{-8}$</td></tr>
+          <tr class="sub"><td colspan="5"><em>MAP init</em></td></tr>
+          <tr><td>Sep. BNN $+$MAP</td><td>$22.5\pm2.4$</td><td>$-4.50\pm0.34$</td><td>61/89</td><td>$1.3\times10^{-1}$</td></tr>
+          <tr><td>MAP $+$ noise</td><td>$5.77\pm0.86$</td><td>$-6.92\pm0.13$</td><td>89/98</td><td>$1.3\times10^{-7}$</td></tr>
+          <tr class="beamm"><td>BEAMM</td><td>$5.88\pm0.91$</td><td>$-6.90\pm0.13$</td><td>89/98</td><td>$4.0\times10^{-8}$</td></tr>
+        </table>
+      </div>
+
+      <div style="text-align: center">
+        <img
+          src="./assets/efficiency_vs_N.png"
+          alt="Held-out MSE and 2-sigma coverage versus number of training points for BEAMM, random init and GP-Hilbert"
+          style="width: 40em; max-width: 100%"
+        />
+      </div>
+      <p class="small-note" style="text-align: center">
+        Data efficiency: held-out MSE and 2σ coverage against the number of training points $N$ on the spiral, lawnmower and Simu3D sets.
       </p>
-      <div class="responsive-figure-grid">
-  <!-- Top Left: Map -->
-  <figure class="grid-item-large">
-    <img src="./assets/BEAMMHardwareFig_a.png" alt="Field magnitude map" />
-    <figcaption>Final map with field magnitude in $\mu\mathrm{T}$.</figcaption>
-  </figure>
 
-  <!-- Top Right: Graph -->
-  <figure class="grid-item-large">
-    <img src="./assets/area_vs_time.png" alt="Coverage vs time" />
-    <figcaption>Bounding box coverage vs. time.</figcaption>
-  </figure>
+      <h3>Continual mapping</h3>
+      <p class="kf"><b>Key finding 2.</b> Replay bounds forgetting without removing it. <span class="ref">(Table IV)</span></p>
+      <p class="kf"><b>Key finding 3.</b> The scalar potential BNN provides a smooth continuous predictive field similar to global predictors. <span class="ref">(Table IV)</span></p>
 
-  <!-- Bottom Row: 4 Sequential Snapshots -->
-  <figure class="grid-item-fullwidth">
-    <div class="snapshot-row">
-      <img src="./assets/BEAMMHardwareFig_b.png" alt="Snapshot c" />
-      <img src="./assets/BEAMMHardwareFig_c.png" alt="Snapshot d" />
-      <img src="./assets/BEAMMHardwareFig_d.png" alt="Snapshot e" />
-      <img src="./assets/BEAMMHardwareFig_e.png" alt="Snapshot f" />
-    </div>
-    <figcaption>(c) --- (f) Sequential snapshots at $T=0,~110,~245,~\text{and}~ 620~\mathrm{s}$.</figcaption>
-  </figure>
-</div>
-
-      <!-- <div style="text-align: center">
-        <figure>
-          <img
-            src="./assets/BEAMMHardwareFig_a.png"
-            style="width: 19em; max-width: 100%"
-          />
-          <figcaption>Final map with field magnitude in $\mu\mathrm{T}$.</figcaption>
-          </figure>
-        <figure>
-          <img
-            src="./assets/area_vs_time.png"
-            style="width: 19em; max-width: 100%"
-          />
-          <figcaption>Bounding box coverage vs. time.</figcaption>
-
-          </figure>
-        <figure>
-          <img
-            src="./assets/BEAMMHardwareFig_b.png"
-            style="width: 10em; max-width: 100%"
-          />
-          <img
-            src="./assets/BEAMMHardwareFig_c.png"
-            style="width: 10em; max-width: 100%"
-          />
-          <img
-            src="./assets/BEAMMHardwareFig_d.png"
-            style="width: 10em; max-width: 100%"
-          />
-          <img
-            src="./assets/BEAMMHardwareFig_e.png"
-            style="width: 10em; max-width: 100%"
-          />
-
-          </figure>
-          <figcaption>(c) --- (f) Sequential snapshots at $T=0,~110,~245,~\text{and}~ 620~\mathrm{s}$.</figcaption>
-      </div> -->
-
-     <p>A demonstration of the framework on physical hardware is shown below. The video is sped up 10x as the robot is moving at $0.2 ~\mathrm{m/s}$ as the mapping is on average slow moving.</p>
-     <div class= "video-container" ;style="text-align: center;">
-     <video controls>
-  <source src="assets/BEAMMVideoWebsite.mp4" type="video/mp4">
-Your browser does not support the video tag.
-</video>
-</div>
+      <div class="table-wrap">
+        <table class="rt wide">
+          <caption><b>Table IV.</b> Continual mapping comparison over 10 noise seeds. Seen MSE, forgetting ratio (above 1 means forgetting), tiled-boundary jump and update time on lawnmower.</caption>
+          <tr>
+            <th rowspan="2">Method</th>
+            <th colspan="4">Seen MSE ($10^{-3}\mu\mathrm{T}^2$)</th>
+            <th colspan="2">Ratio</th>
+            <th>Tiled boundary spikes</th>
+            <th>Update</th>
+          </tr>
+          <tr>
+            <th>Spiral</th><th>Lawnmower</th><th>Simu3D</th><th>Revisit</th>
+            <th>Lawnmower</th><th>Revisit</th>
+            <th>Jump in $\mu\mathrm{T}$</th><th>(s)</th>
+          </tr>
+          <tr><td>G-Hilbert (Recursive)</td><td>33.0</td><td>91.1</td><td>1.06</td><td>55.8 (1.9)</td><td>0.80 (0.08)</td><td>0.54 (0.10)</td><td>0.0030</td><td>0.79$^\dagger$</td></tr>
+          <tr><td>G-Hilbert (Tiled Domain)</td><td>23.4</td><td>29.8</td><td>6.01</td><td>33.6 (1.2)</td><td>0.79 (0.07)</td><td>0.28 (0.06)</td><td>0.039</td><td>0.17$^\dagger$</td></tr>
+          <tr><td>Refit, warm</td><td>20.2</td><td>22.3</td><td>9.2</td><td>14.3 (1.3)</td><td>1.05 (0.13)</td><td>0.14 (0.03)</td><td>--</td><td>2.9</td></tr>
+          <tr><td>Refit, cold</td><td>14.5</td><td>7.8</td><td>4.9</td><td>6.6 (0.9)</td><td>0.99 (0.13)</td><td>0.11 (0.03)</td><td>--</td><td>10.2</td></tr>
+          <tr><td>BEAMM, 1 network</td><td>18.1</td><td>17.5</td><td>7.7</td><td>30.7 (10.0)</td><td>1.67 (0.38)</td><td>0.90 (0.37)</td><td>0.0043</td><td>2.7</td></tr>
+          <tr class="beamm"><td><b>BEAMM</b>, 4 networks</td><td>14.9</td><td>12.1</td><td>4.5</td><td>20.7 (3.0)</td><td>1.54 (0.29)</td><td>0.75 (0.33)</td><td>0.0040</td><td>2.4</td></tr>
+        </table>
+      </div>
+    </section>
 
     <section>
-    <p style="text-align: center;">This website was inspired by <a href="https://brentyi.github.io/tilted/" target="_blank">TILTED</a></p>
+      <h2>Hardware</h2>
+      <p class="kf"><b>Key finding 4.</b> BEAMM runs in real-time on an embedded GPU with comparable accuracy to SoTA baselines. <span class="ref">(Table V)</span></p>
+      <p>
+        Hardware tests were conducted on a TurtleBot4 with a QUSpin QTFM quantum hybrid magnetometer, with a NVIDIA Jetson Orin for GPU inference. The clips below show one run of each path type, sped up 10x. The orange line is the path driven so far, the light line is the rest of the path, and the colour layer is the BEAMM $|\mathbf{B}|$ map at that moment.
+      </p>
+
+      <div class="hw-select" id="hwsel">
+        <div class="hw-tabs" role="tablist" aria-label="Hardware path">
+          <button role="tab" aria-selected="true" data-src="./assets/hw_spiral_10x.webp" data-stat="781 s &middot; 15.3 m&sup2;" data-alt="Spiral path run, 10x speed">Spiral</button>
+          <button role="tab" aria-selected="false" data-src="./assets/hw_lawnmower_10x.webp" data-stat="796 s &middot; 17.1 m&sup2;" data-alt="Lawnmower path run, 10x speed">Lawnmower</button>
+          <button role="tab" aria-selected="false" data-src="./assets/hw_random_10x.webp" data-stat="793 s &middot; 15.7 m&sup2;" data-alt="Random walk path run, 10x speed">Random walk</button>
+        </div>
+        <div class="hw-stage">
+          <img id="hwimg" src="./assets/hw_spiral_10x.webp" alt="Spiral path run, 10x speed" />
+          <div class="hw-badge">10&times;</div>
+        </div>
+        <div class="hw-stat" id="hwstat">781 s &middot; 15.3 m&sup2;</div>
+      </div>
+      <script>
+        (function () {
+          var root = document.getElementById("hwsel");
+          var tabs = Array.prototype.slice.call(root.querySelectorAll("[role=tab]"));
+          var img = document.getElementById("hwimg");
+          var stat = document.getElementById("hwstat");
+          function pick(t) {
+            tabs.forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); x.tabIndex = x === t ? 0 : -1; });
+            img.style.opacity = 0;
+            // changing src restarts the animation from the beginning
+            setTimeout(function () {
+              img.src = t.dataset.src; img.alt = t.dataset.alt; stat.innerHTML = t.dataset.stat;
+              img.style.opacity = 1;
+            }, 150);
+          }
+          tabs.forEach(function (t, i) {
+            t.tabIndex = i === 0 ? 0 : -1;
+            t.addEventListener("click", function () { pick(t); });
+            t.addEventListener("keydown", function (e) {
+              var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+              if (d) { var n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); pick(n); }
+            });
+          });
+        })();
+      </script>
+      <p class="small-note" style="text-align: center">
+        One of five runs per path. Duration and area (bounding box of the samples) are for the run shown. The poses are mapped onto the video frame with a homography fitted to the mocap track (about 1 cm RMS residual).
+      </p>
+
+      <div style="text-align: center">
+        <img
+          src="./assets/hw_paths_strip.png"
+          alt="Hardware paths with the map at the halfway point of each run"
+          style="width: 50em; max-width: 100%"
+        />
+      </div>
+      <p class="small-note" style="text-align: center">
+        Map at the halfway point of each run (colour: field magnitude in $\mu\mathrm{T}$).
+      </p>
+
+      <div class="table-wrap">
+        <table class="rt wide small">
+          <caption><b>Table V.</b> Hardware results over 15 trials (3 paths $\times$ 5 runs), mean $\pm$ sd, in $\mu$T. Survey and same-session errors, 1σ/2σ coverage and timings on a Jetson Orin.</caption>
+          <tr>
+            <th rowspan="2">Method</th>
+            <th colspan="3">Survey error</th>
+            <th>Same session</th>
+            <th>Coverage</th>
+            <th>Per update</th>
+            <th>Start-up</th>
+          </tr>
+          <tr><th>Horiz.</th><th>Vert.</th><th>$|\mathbf{B}|$</th><th>Horiz.</th><th>1σ/2σ</th><th>(s)</th><th>(s)</th></tr>
+          <tr><td>HSGP, online</td><td>$2.37\pm0.08$</td><td>$0.51\pm0.07$</td><td>$0.70\pm0.15$</td><td>$1.13\pm0.13$</td><td>0.31/0.50</td><td>5.0</td><td>74</td></tr>
+          <tr><td>HSGP, offline, fitted noise</td><td>$2.31\pm0.04$</td><td>$0.47\pm0.05$</td><td>$0.65\pm0.09$</td><td>$1.12\pm0.14$</td><td>0.78/0.92</td><td>5.0</td><td>99</td></tr>
+          <tr><td>G-DTC, offline</td><td>$2.70\pm0.57$</td><td>$0.52\pm0.10$</td><td>$0.86\pm0.34$</td><td>$1.16\pm0.14$</td><td>0.69/0.87</td><td>69</td><td>270</td></tr>
+          <tr><td>G-DTC + LBCM, offline</td><td>$1.96\pm0.24$</td><td>$0.54\pm0.10$</td><td>$0.64\pm0.17$</td><td>$0.58\pm0.11$</td><td>0.89/0.97</td><td>2.7</td><td>270</td></tr>
+          <tr class="beamm"><td>BEAMM, online</td><td>$2.30\pm0.04$</td><td>$0.53\pm0.06$</td><td>$0.73\pm0.10$</td><td>$1.04\pm0.06$</td><td>0.30/0.52</td><td>14.7</td><td>none</td></tr>
+          <tr class="beamm"><td>BEAMM, offline, fitted noise</td><td>$2.30\pm0.04$</td><td>$0.53\pm0.06$</td><td>$0.73\pm0.10$</td><td>$1.04\pm0.06$</td><td>0.63/0.86</td><td>--</td><td>--</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <p style="text-align: center">
+        This website was inspired by
+        <a href="https://brentyi.github.io/tilted/" target="_blank">TILTED</a>
+      </p>
     </section>
   </body>
 </html>

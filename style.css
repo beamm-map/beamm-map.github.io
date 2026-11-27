@@ -238,3 +238,132 @@ button {
     font-size: 0.75em;
   }
 }
+
+/* ---- Results tables, key findings, animations ---- */
+:root {
+  --beamm-orange: #d9eaf3;
+  --beamm-text: #2c9ddb;
+}
+.table-wrap {
+  overflow-x: auto;
+  contain: paint;
+  max-width: 100%;
+  margin: 1em auto;
+  text-align: center;
+}
+table.rt {
+  margin: 0 auto;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  line-height: 1.35em;
+}
+table.rt.narrow { font-size: 0.95em; }
+table.rt.wide { font-size: 0.8em; }
+table.rt.small { font-size: 0.78em; }
+table.rt caption {
+  caption-side: top;
+  text-align: left;
+  font-size: 0.85em;
+  line-height: 1.35em;
+  color: #444;
+  padding: 0 0.25em 0.6em;
+  max-width: 60em;
+}
+table.rt th, table.rt td {
+  border: 1px solid #333;
+  padding: 0.35em 0.6em;
+  text-align: center;
+  white-space: nowrap;
+}
+table.rt.narrow td:first-child { text-align: left; white-space: normal; }
+table.rt tr.beamm td { background: var(--beamm-orange); }
+table.rt tr.sub td { background: #f4f4f4; }
+.kf {
+  color: var(--beamm-text);
+  border-left: 4px solid var(--beamm-text);
+  padding: 0.2em 0 0.2em 0.8em;
+  margin: 1em auto;
+  font-weight: 500;
+}
+.kf .ref { color: #666; font-weight: 400; }
+.small-note { font-size: 0.85em; color: #555; }
+
+.hw-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 1em auto 0;
+  text-align: center;
+}
+.hw-row figure { display: block; margin: 0; }
+.hw-row img { width: 100%; height: auto; display: block; border-radius: 4px; }
+.hw-row figcaption { font-size: 0.85em; color: #555; margin-top: 4px; line-height: 1.3em; }
+@media (max-width: 650px) {
+  .hw-row { grid-template-columns: 1fr; }
+}
+
+.anim-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  margin: 1em 0 0.25em;
+}
+figure.anim { display: block; margin: 0; width: 22em; max-width: 100%; }
+figure.anim svg { width: 100%; height: auto; display: block; }
+.a-bg { fill: #f7f9fb; stroke: #d6dde3; }
+.a-floor { fill: #7a5c40; opacity: 0.45; }
+.a-cap { font: 11px Lato, sans-serif; fill: #555; }
+.a-lab { font: 10px Lato, sans-serif; fill: #777; }
+.a-arrow { stroke: #333; stroke-width: 1.5; fill: none; }
+.a-path { fill: none; stroke: #e8710a; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.a-rest { fill: none; stroke: #fff; stroke-opacity: 0.55; stroke-width: 2.5; stroke-linecap: round; }
+.a-halo { fill: #e8710a; opacity: 0.25; }
+.a-robot { fill: #2b2b2b; stroke: #fff; stroke-width: 1; }
+.cell.old { fill: #e5e7ea; stroke: #c9ced3; }
+.cell.strat { fill: #9fd0ff; stroke: #6fb1ee; }
+.cell.new { fill: #b2f0b9; stroke: #6cc57a; opacity: 0; animation: newin 6s ease-in-out infinite; }
+.cell.mb { fill: #f8c5c8; stroke: #e68f95; opacity: 0.25; animation: mbpulse 6s ease-in-out infinite; }
+.n2, .m2 { animation-delay: 0.3s !important; }
+.n3, .m3 { animation-delay: 0.6s !important; }
+.m4 { animation-delay: 0.9s !important; }
+@keyframes newin {
+  0% { opacity: 0; transform: translateX(-24px); }
+  25%, 70% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+@keyframes mbpulse {
+  0%, 35% { opacity: 0.2; }
+  55%, 80% { opacity: 1; }
+  100% { opacity: 0.2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell.new, .cell.mb { animation: none; opacity: 1; }
+}
+
+/* ---- Hardware path selector ---- */
+.hw-select { max-width: 760px; margin: 1em auto 0; text-align: center; }
+.hw-tabs {
+  display: inline-flex; padding: 4px; gap: 4px;
+  background: #eef3f6; border-radius: 999px; margin-bottom: 0.8em;
+}
+.hw-tabs button {
+  border: 0; background: transparent; border-radius: 999px;
+  padding: 0.4em 1.3em; font-size: 15px; color: #444; cursor: pointer;
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+.hw-tabs button:hover { color: #000; }
+.hw-tabs button[aria-selected="true"] {
+  background: #fff; color: var(--beamm-text); font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0,0,0,.18);
+}
+.hw-tabs button:focus-visible { outline: 2px solid var(--beamm-text); outline-offset: 1px; }
+.hw-stage { position: relative; border-radius: 8px; overflow: hidden; background: #222; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+.hw-stage img { display: block; width: 100%; height: auto; transition: opacity .15s ease; }
+.hw-badge {
+  position: absolute; top: 10px; right: 10px; padding: 2px 10px; border-radius: 999px;
+  background: rgba(0,0,0,.6); color: #fff; font-size: 13px; letter-spacing: .03em;
+}
+.hw-stat { margin-top: 0.5em; font-size: 0.9em; color: #555; }
