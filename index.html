@@ -466,7 +466,7 @@
       <h2>Hardware</h2>
       <p class="kf"><b>Key finding 4.</b> BEAMM runs in real-time on an embedded GPU with comparable accuracy to SoTA baselines. <span class="ref">(Table V)</span></p>
       <p>
-        Hardware tests were conducted on a TurtleBot4 with a QUSpin QTFM quantum hybrid magnetometer, with a NVIDIA Jetson Orin for GPU inference. The clips below show one run of each path type, sped up 10x. The orange line is the path driven so far, the light line is the rest of the path, and the colour layer is the BEAMM $|\mathbf{B}|$ map at that moment.
+        Hardware tests were conducted on a TurtleBot4 with a QUSpin QTFM quantum hybrid magnetometer, with a NVIDIA Jetson Orin for GPU inference. The clips below show one run of each path type, sped up 10x. The orange line is the path driven so far, the light line is the rest of the path, and the colour layer is the BEAMM $|\mathbf{B}|$ map at that moment. Opacity encodes the map's predictive uncertainty: faded areas are less certain.
       </p>
 
       <div class="hw-select" id="hwsel">
@@ -518,7 +518,7 @@
         />
       </div>
       <p class="small-note" style="text-align: center">
-        Map at the halfway point of each run (colour: field magnitude in $\mu\mathrm{T}$).
+        Map at the halfway point of each run (colour: field magnitude in $\mu\mathrm{T}$; opacity: certainty, so poorly sampled areas fade out).
       </p>
 
       <div class="table-wrap">
